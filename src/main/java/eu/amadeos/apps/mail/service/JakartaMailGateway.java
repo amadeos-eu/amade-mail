@@ -443,9 +443,16 @@ public final class JakartaMailGateway implements MailGateway {
         boolean auth = e instanceof AuthenticationFailedException;
         String reason = !auth ? reason(e, server)
                 : method.isOAuth2() ? tr("mail.error.oauth-login", method.provider().label())
+                : isGoogleServer(server) ? tr("mail.error.google-app-password")
                 : tr("mail.error.login");
         LOG.warn("{} {} failed: {}", protocol, server.describe(), e.toString());
         return new MailServiceException(protocol + " " + server.host() + ": " + reason, e, auth);
+    }
+
+    /** Google refuses the normal password and needs an app password instead. */
+    static boolean isGoogleServer(ServerSettings server) {
+        String host = server.host().toLowerCase(java.util.Locale.ROOT);
+        return host.endsWith(".gmail.com") || host.endsWith(".googlemail.com");
     }
 
     private static String reason(Throwable e, ServerSettings server) {

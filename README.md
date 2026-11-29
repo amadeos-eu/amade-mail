@@ -48,7 +48,10 @@ mail client needs today: a folder column for IMAP, several accounts and safe dis
   become attachments, so the Calendar's *Drag Appt* icon works as it did with the CDE Mailer.
 - **Move menu** lists the folders of the selected message's account, as in dtmail.
 - **Mail Options** (*Mailbox → Mail Options…*) is one dialog with a *Category* menu:
-  - *Accounts*: list with Add / Remove / Move up / Move down; name, sender, IMAP and SMTP server
+  - *Accounts*: list with Add / Remove / Move up / Move down. *Add…* opens an assistant: name and
+    address, then the password and a connection test; Google mailboxes (also own domains whose MX
+    points to Google) get a guided app password, and *Set up manually…* opens the full form:
+    name, sender, IMAP and SMTP server
     (host, port, SSL/TLS or STARTTLS), user name, authentication (*Password* or *OAuth2 (Google)*),
     password, signature, colour; *Guess settings* from the address and *Test connection*.
   - *Message View*: plain text or HTML by default, remote images, check interval. When a check finds new messages in an inbox, a desktop notification says how many; a click on it shows the inbox.
@@ -99,7 +102,8 @@ sign in again if Google revokes the refresh token, e.g. after a password change.
 The Mailer needs an OAuth client of your own. To create it and add the account, follow
 [CONTRIBUTING.md → Initial Setup - Google OAuth2](CONTRIBUTING.md#initial-setup---google-oauth2).
 
-Alternatively, use a Gmail app password (see below), which needs no OAuth client.
+The simpler way for most people is a Gmail app password (see below), which needs no OAuth client;
+the *Add account* assistant guides through it.
 
 ### Gmail with an app password
 
@@ -111,13 +115,12 @@ OAuth client and no browser sign-in, but your Google account must have 2-step ve
 2. Open [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), enter an app
    name such as `amade-mail`, and click **Create** (*Erstellen*).
 3. Copy the 16-character password that Google shows. Google shows it only once.
-4. In the Mailer, open *Mailbox → Mail Options… → Accounts → Add…*, enter your Gmail address and
-   press *Guess settings*. Then:
-   - set *Authentication* to **Password**, because *Guess settings* picks OAuth2 for Gmail;
-   - enter the app password, without spaces, in *Password*;
-   - check the servers: IMAP `imap.gmail.com` 993 SSL/TLS, SMTP `smtp.gmail.com` 465 SSL/TLS, and
-     your full Gmail address as user name.
-5. Press *Test connection*, then **OK**. The password is stored in the keyring.
+4. In the Mailer, open *Mailbox → Mail Options… → Accounts → Add…*, enter your name and Gmail
+   address and press *Next*. The assistant recognises the Google mailbox and shows these steps with
+   buttons that open the two Google pages.
+5. Paste the app password (spaces do not matter) and press *Connect*. The assistant tests IMAP
+   (`imap.gmail.com` 993 SSL/TLS) and SMTP (`smtp.gmail.com` 465 SSL/TLS) with your full address as
+   user name. Then *Done* and **OK**; the password is stored in the keyring.
 
 Notes:
 
