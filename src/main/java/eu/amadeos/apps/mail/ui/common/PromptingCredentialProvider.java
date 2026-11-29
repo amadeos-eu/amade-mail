@@ -194,7 +194,7 @@ public final class PromptingCredentialProvider implements CredentialProvider {
         JPanel panel = new JPanel(new GridLayout(0, 1, 0, 4));
         panel.setOpaque(false);
         panel.add(new JLabel("<html>" + tr("credentials.client.needed", provider.label()) + "<br>"
-                + provider.consoleHint() + ".</html>"));
+                + provider.consoleHint() + ".<br><br>" + tr("credentials.client.simpler") + "</html>"));
         panel.add(new JLabel(tr("credentials.client.id")));
         panel.add(clientId);
         panel.add(new JLabel(tr("credentials.client.secret")));

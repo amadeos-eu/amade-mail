@@ -26,11 +26,12 @@ public final class AccountsPanel extends JPanel {
 
     /** Checks the settings in the background and reports the result on the EDT. */
     public interface ConnectionTester {
-        void test(Account account, String passwordOrNull, Consumer<String> result);
+        void test(Account account, String passwordOrNull, Consumer<String> ok, Consumer<String> failed);
     }
 
     private final ServerGuesser guesser = new ServerGuesser();
     private final ConnectionTester tester;
+    private final Consumer<String> browser;
     private final DefaultListModel<Account> listModel = new DefaultListModel<>();
     private final JList<Account> list = new JList<>(listModel);
     private final Map<String, String> passwords = new HashMap<>();
@@ -50,9 +51,11 @@ public final class AccountsPanel extends JPanel {
     private Account editing;
     private boolean loading;
 
-    public AccountsPanel(ConnectionTester tester) {
+    /** @param browser opens a web page, e.g. the app password page of the provider */
+    public AccountsPanel(ConnectionTester tester, Consumer<String> browser) {
         super(new BorderLayout(10, 0));
         this.tester = tester;
+        this.browser = browser;
         setOpaque(false);
 
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -153,14 +156,26 @@ public final class AccountsPanel extends JPanel {
         return Map.copyOf(passwords);
     }
 
-    /** Adds a new account and selects it (used when the mailer starts without accounts). */
+    /**
+     * Adds an account with the assistant (also when the mailer starts without accounts): address and
+     * password are enough for known providers; "Set up manually" falls back to the full form.
+     */
     public void add() {
         commit();
-        Account account = Account.blank(AccountColor.forIndex(listModel.size()));
+        AccountColor nextColor = AccountColor.forIndex(listModel.size());
+        AccountAssistant.Result result = new AccountAssistant(SwingUtilities.getWindowAncestor(this), guesser, tester,
+                browser, nextColor).ask();
+        if (result == null) return;
+        Account account = result.account();
         listModel.addElement(account);
+        if (result.password() != null) passwords.put(account.id(), result.password());
         list.setSelectedIndex(listModel.size() - 1);
-        email.requestFocusInWindow();
-        hint.setText(tr("accounts.hint.new"));
+        if (result.manual()) {
+            email.requestFocusInWindow();
+            hint.setText(account.email().isEmpty() ? tr("accounts.hint.new") : tr("accounts.hint.manual"));
+        } else {
+            hint.setText(tr("accounts.hint.added"));
+        }
     }
 
     private void remove() {
@@ -221,9 +236,10 @@ public final class AccountsPanel extends JPanel {
         hint.setText(tr(editing.auth().isOAuth2() ? "accounts.testing.oauth" : "accounts.testing",
                 editing.imap().host(), editing.smtp().host()));
         Account tested = editing;
-        tester.test(tested, passwords.get(tested.id()), message -> {
+        Consumer<String> show = message -> {
             if (editing != null && editing.id().equals(tested.id())) hint.setText(message);
-        });
+        };
+        tester.test(tested, passwords.get(tested.id()), show, show);
     }
 
     private void edit(Account account) {

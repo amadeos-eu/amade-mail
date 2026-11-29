@@ -247,8 +247,17 @@ public final class MainPresenter implements MessageViewActions {
         }
     }
 
-    /** Test connection in Mail Options. */
-    public void testConnection(Account account, String passwordOrNull, Consumer<String> result) {
+    /** Opens a web page from Mail Options, e.g. the app password page of the provider. */
+    public void browse(String url) {
+        try {
+            desktop.browse(url);
+        } catch (IOException | RuntimeException e) {
+            view.showError(tr("link.error", e.getMessage()));
+        }
+    }
+
+    /** Test connection in Mail Options and in the account assistant. */
+    public void testConnection(Account account, String passwordOrNull, Consumer<String> ok, Consumer<String> failed) {
         async(() -> {
             if (account.auth().isOAuth2()) {
                 // Signs in in the web browser if no valid token is stored.
@@ -265,7 +274,7 @@ public final class MainPresenter implements MessageViewActions {
                     .orElseThrow(() -> new MailServiceException(tr("test.no-password")));
             gateway.testConnection(account, password);
             return tr("test.ok");
-        }, result, result);
+        }, ok, failed);
     }
 
     // ---- folders and message list ---------------------------------------------------------------

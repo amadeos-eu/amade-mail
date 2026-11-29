@@ -15,6 +15,7 @@ import java.awt.*;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Mail Options, as in dtmail: a single dialog whose page is chosen with the "Category" menu. Pages are
@@ -39,8 +40,9 @@ public final class OptionsDialog extends JDialog {
     private final LanguageChooser language;
 
     /** @param locales the Mailer's own language setting, shown on the Language page */
-    public OptionsDialog(Frame owner, AccountsPanel.ConnectionTester tester, ApplyHandler handler,
-                         LocaleSettings locales) {
+    /** @param browser opens a web page, e.g. the app password page of the provider */
+    public OptionsDialog(Frame owner, AccountsPanel.ConnectionTester tester, Consumer<String> browser,
+                         ApplyHandler handler, LocaleSettings locales) {
         super(owner, tr("options.title"), true);
         this.locales = locales;
         language = new LanguageChooser(locales, Messages.commons(Texts.messages().locale()));
@@ -52,7 +54,7 @@ public final class OptionsDialog extends JDialog {
                         index, selected, focus);
             }
         });
-        accounts = new AccountsPanel(tester);
+        accounts = new AccountsPanel(tester, browser);
         JPanel content = new JPanel(new BorderLayout(0, 10));
         content.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
 
@@ -128,15 +130,16 @@ public final class OptionsDialog extends JDialog {
 
     /**
      * @param page        {@link #ACCOUNTS}, {@link #MESSAGE_VIEW} or {@link #LANGUAGE}
-     * @param addAccount  start with a new, empty account (first start)
+     * @param addAccount  start with the account assistant (first start)
      */
     public void open(List<Account> current, MailPreferences preferences, String page, boolean addAccount) {
         accounts.setAccounts(current);
         view.setPreferences(preferences);
         category.setSelectedItem(page);
         cards.show(pages, page);
-        if (addAccount) accounts.add();
         pack();
+        // The assistant opens on top of the shown (modal) dialog.
+        if (addAccount) SwingUtilities.invokeLater(accounts::add);
         setLocationRelativeTo(getOwner());
         setVisible(true);
     }

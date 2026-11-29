@@ -245,7 +245,8 @@ public final class MainWindow extends JFrame implements MainView {
 
     @Override
     public void openOptions(List<Account> accounts, MailPreferences preferences, String page, boolean addAccount) {
-        OptionsDialog dialog = new OptionsDialog(this, presenter::testConnection, presenter::applyOptions, locales);
+        OptionsDialog dialog = new OptionsDialog(this, presenter::testConnection, presenter::browse, presenter::applyOptions,
+                locales);
         dialog.open(accounts, preferences, page, addAccount);
     }
 
