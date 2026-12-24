@@ -134,7 +134,7 @@ public final class ComposeWindow extends JFrame {
         content.add(bodyScroll, BorderLayout.CENTER);
         content.add(south, BorderLayout.SOUTH);
         setContentPane(content);
-        // Files dropped anywhere on the window become attachments, e.g. the Drag Appt icon of the Calendar.
+        // Files dropped on the window background or attachment list become attachments.
         TransferHandler drop = new TransferHandler() {
             @Override
             public boolean canImport(TransferSupport support) {
@@ -157,7 +157,6 @@ public final class ComposeWindow extends JFrame {
             }
         };
         content.setTransferHandler(drop);
-        body.setTransferHandler(drop);
         attachmentList.setTransferHandler(drop);
         setJMenuBar(menuBar(locale));
         pack();

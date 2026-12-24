@@ -15,7 +15,7 @@ import java.util.TreeSet;
 public record MailPreferences(boolean preferHtml, boolean alwaysLoadRemoteImages, Set<String> trustedImageSenders,
                               int checkIntervalMinutes) {
 
-    public static final MailPreferences DEFAULTS = new MailPreferences(false, false, Set.of(), 5);
+    public static final MailPreferences DEFAULTS = new MailPreferences(true, false, Set.of(), 5);
 
     public MailPreferences {
         TreeSet<String> normalized = new TreeSet<>();

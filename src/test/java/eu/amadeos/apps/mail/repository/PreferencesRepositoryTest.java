@@ -15,7 +15,9 @@ class PreferencesRepositoryTest {
 
     @Test
     void defaultsWithoutFile() {
-        assertEquals(MailPreferences.DEFAULTS, new PreferencesRepository(dir.resolve("mail.conf")).load());
+        MailPreferences defaults = new PreferencesRepository(dir.resolve("mail.conf")).load();
+        assertTrue(defaults.preferHtml());
+        assertEquals(MailPreferences.DEFAULTS, defaults);
     }
 
     @Test
